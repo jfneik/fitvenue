@@ -1,0 +1,178 @@
+/* ============================================================
+ * FitVenue 主题设计令牌
+ * ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- 品牌色：竞速橙 ---- */
+  --fv-primary: #f4581c;
+  --fv-primary-hover: #d9460f;
+  --fv-primary-active: #c33e0b;
+  --fv-primary-grad: linear-gradient(135deg, #ff8a3d 0%, #f4581c 60%, #e04a12 100%);
+  --fv-primary-tint: #fff0e8;
+  --fv-primary-tint-border: #ffd6c2;
+  --fv-primary-soft: #ff9a6b;
+  --fv-primary-grad-light: linear-gradient(120deg, #ffb27a 0%, #ff7a3d 100%);
+
+  /* ---- 语义与辅助色 ---- */
+  --fv-green: #12b76a;
+  --fv-green-tint: #e8f8f0;
+  --fv-green-border: rgba(18, 183, 106, 0.32);
+  --fv-green-bright: #7cf0b8;
+  --fv-red: #e5484d;
+  --fv-red-tint: #fdebec;
+  --fv-red-border: rgba(229, 72, 77, 0.32);
+  --fv-gold: #f5a524;
+  --fv-gold-soft: #f7cf5e;
+  --fv-gold-tint: rgba(245, 165, 36, 0.14);
+  --fv-gold-border: rgba(245, 165, 36, 0.36);
+
+  /* ---- 墨蓝深色舞台 ---- */
+  --fv-ink: #0f1b2d;
+  --fv-ink-2: #17233b;
+  --fv-ink-3: #0b1424;
+  --fv-on-brand: #ffffff;
+  --fv-on-dark: #ffffff;
+  --fv-on-dark-muted: rgba(255, 255, 255, 0.78);
+  --fv-on-dark-soft: rgba(255, 255, 255, 0.56);
+  --fv-glass-dark: rgba(15, 27, 45, 0.54);
+  --fv-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --fv-member-pass-grad: linear-gradient(135deg, #16243d 0%, #0d1628 52%, #1d1915 100%);
+
+  /* ---- 运动主题封面渐变 ---- */
+  --fv-sport-badminton: linear-gradient(135deg, #10b981 0%, #059669 54%, #065f46 100%);
+  --fv-sport-basketball: linear-gradient(135deg, #fb923c 0%, #ea580c 54%, #9a3412 100%);
+  --fv-sport-tennis: linear-gradient(135deg, #14b8a6 0%, #0d9488 54%, #115e59 100%);
+  --fv-sport-default: linear-gradient(135deg, #475569 0%, #334155 56%, #1e293b 100%);
+
+  /* ---- 热门奖牌渐变 ---- */
+  --fv-rank-1: linear-gradient(135deg, #f7cf5e, #d98a1c);
+  --fv-rank-2: linear-gradient(135deg, #d5dde8, #8c9eb5);
+  --fv-rank-3: linear-gradient(135deg, #e8a97e, #b86737);
+
+  /* ---- 中性色（Light） ---- */
+  --fv-bg: #f4f6fb;
+  --fv-bg-soft: #eef1f8;
+  --fv-surface: #ffffff;
+  --fv-surface-2: #f8fafd;
+  --fv-text: #0f1b2d;
+  --fv-text-2: #5b6b83;
+  --fv-text-3: #8392aa;
+  --fv-border: #e4e9f2;
+  --fv-border-strong: #d3dbe8;
+  --fv-ticket-notch: var(--fv-bg);
+  --fv-stripe-disabled: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(15, 27, 45, 0.04) 6px,
+    rgba(15, 27, 45, 0.04) 12px
+  );
+
+  /* ---- 阴影 ---- */
+  --fv-shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.05), 0 1px 4px rgba(15, 27, 45, 0.05);
+  --fv-shadow-md: 0 2px 6px rgba(15, 27, 45, 0.05), 0 10px 28px rgba(15, 27, 45, 0.09);
+  --fv-shadow-lg: 0 6px 16px rgba(15, 27, 45, 0.08), 0 22px 48px rgba(15, 27, 45, 0.14);
+  --fv-shadow-xl: 0 10px 24px rgba(15, 27, 45, 0.1), 0 34px 72px rgba(15, 27, 45, 0.18);
+  --fv-shadow-primary: 0 8px 22px rgba(244, 88, 28, 0.32);
+  --fv-shadow-primary-sm: 0 4px 12px rgba(244, 88, 28, 0.28);
+
+  /* ---- 圆角 ---- */
+  --fv-radius-sm: 8px;
+  --fv-radius: 12px;
+  --fv-radius-lg: 18px;
+  --fv-radius-xl: 24px;
+
+  /* ---- 字体 ---- */
+  --fv-font: 'Inter Variable', 'HarmonyOS Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --fv-font-mono: 'JetBrains Mono Variable', 'SF Mono', Consolas, 'Courier New', monospace;
+  --fv-fs-display: clamp(1.85rem, 1.2rem + 2.6vw, 2.85rem);
+
+  /* ---- 渐变发丝环 & 过渡 ---- */
+  --fv-ring-grad: linear-gradient(120deg, var(--fv-primary-tint-border), transparent 60%);
+  --fv-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fv-trans-fast: 0.16s var(--fv-ease);
+  --fv-trans: 0.26s var(--fv-ease);
+
+  /* ---- Element Plus 亮色对齐 ---- */
+  --el-color-primary: #f4581c;
+  --el-color-primary-light-3: #f87b50;
+  --el-color-primary-light-5: #faa489;
+  --el-color-primary-light-7: #fcc9b8;
+  --el-color-primary-light-8: #fddbd0;
+  --el-color-primary-light-9: #fef0e8;
+  --el-color-primary-dark-2: #c33e0b;
+  --el-color-success: #12b76a;
+  --el-color-success-light-8: #d9f5e7;
+  --el-color-success-light-9: #ecfaf3;
+  --el-color-danger: #e5484d;
+  --el-border-radius-base: 10px;
+  --el-border-radius-small: 8px;
+  --el-font-family: var(--fv-font);
+  --el-box-shadow-light: var(--fv-shadow-sm);
+  --el-text-color-primary: var(--fv-text);
+  --el-text-color-regular: var(--fv-text-2);
+  --el-border-color: var(--fv-border);
+  --el-border-color-light: var(--fv-border);
+  --el-border-color-lighter: var(--fv-border);
+  --el-fill-color-blank: var(--fv-surface);
+  --el-bg-color: var(--fv-surface);
+  --el-bg-color-page: var(--fv-bg);
+}
+
+/* ============================ Dark 主题 ============================ */
+html.dark {
+  color-scheme: dark;
+
+  --fv-bg: #0b1220;
+  --fv-bg-soft: #0f1728;
+  --fv-surface: #121b2e;
+  --fv-surface-2: #172236;
+  --fv-text: #eaf0fa;
+  --fv-text-2: #9aa9c2;
+  --fv-text-3: #71819c;
+  --fv-border: #22314d;
+  --fv-border-strong: #304162;
+  --fv-ink: #0a1120;
+  --fv-primary-tint: rgba(255, 122, 61, 0.14);
+  --fv-primary-tint-border: rgba(255, 122, 61, 0.36);
+  --fv-green-tint: rgba(18, 183, 106, 0.14);
+  --fv-red-tint: rgba(229, 72, 77, 0.15);
+  --fv-stripe-disabled: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(255, 255, 255, 0.035) 6px,
+    rgba(255, 255, 255, 0.035) 12px
+  );
+
+  --fv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.42);
+  --fv-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.38), 0 10px 28px rgba(0, 0, 0, 0.44);
+  --fv-shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.44), 0 22px 48px rgba(0, 0, 0, 0.54);
+  --fv-shadow-xl: 0 10px 24px rgba(0, 0, 0, 0.5), 0 34px 72px rgba(0, 0, 0, 0.6);
+
+  --el-color-primary: #ff7a3d;
+  --el-color-primary-light-3: #ff9a6b;
+  --el-color-primary-light-5: #ffb590;
+  --el-color-primary-light-7: #593524;
+  --el-color-primary-light-8: #462a1d;
+  --el-color-primary-light-9: #311f16;
+  --el-color-primary-dark-2: #e85f1e;
+  --el-bg-color: var(--fv-surface);
+  --el-bg-color-page: var(--fv-bg);
+  --el-bg-color-overlay: #162035;
+  --el-fill-color-blank: var(--fv-surface);
+  --el-fill-color: var(--fv-surface-2);
+  --el-fill-color-light: var(--fv-surface-2);
+  --el-fill-color-lighter: #141e32;
+  --el-text-color-primary: var(--fv-text);
+  --el-text-color-regular: var(--fv-text-2);
+  --el-text-color-secondary: var(--fv-text-3);
+  --el-text-color-placeholder: var(--fv-text-3);
+  --el-border-color: var(--fv-border);
+  --el-border-color-light: var(--fv-border);
+  --el-border-color-lighter: var(--fv-border);
+  --el-border-color-hover: var(--fv-border-strong);
+  --el-mask-color: rgba(8, 13, 24, 0.72);
+}
