@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: fitvenue-gateway
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      discovery:
+        server-addr: 127.0.0.1:8848
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: user-service
+          uri: lb://fitvenue-user
+          predicates:
+            - Path=/api/user/**
+        - id: venue-service
+          uri: lb://fitvenue-venue
+          predicates:
+            - Path=/api/venue/**,/api/court/**,/api/review/**,/api/admin/venue/**,/api/admin/court/**
+        - id: order-service
+          uri: lb://fitvenue-order
+          predicates:
+            - Path=/api/order/**,/api/coupon/**,/api/group/**,/api/admin/order/**
+  config:
+    import: optional:nacos:fitvenue-shared.yaml
+
+fitvenue:
+  auth:
+    # 网关白名单（与各服务白名单保持一致，纵深防御）。
+    # 注意 /api/group/* 为单段通配，已同时覆盖 /api/group/ongoing 与 /api/group/{groupNo}
+    whitelist:
+      - /api/user/code
+      - /api/user/register
+      - /api/user/login
+      - /api/venue/**
+      - /api/court/**
+      - /api/review/venue/**
+      - /api/coupon/templates
+      - /api/group/*
+      - /v3/api-docs/**
+      - /doc.html
+      - /webjars/**
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"

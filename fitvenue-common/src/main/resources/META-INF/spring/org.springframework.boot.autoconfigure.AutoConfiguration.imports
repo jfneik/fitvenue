@@ -1,0 +1,6 @@
+com.fitvenue.common.config.JacksonConfig
+com.fitvenue.common.config.CommonWebConfig
+com.fitvenue.common.exception.GlobalExceptionHandler
+com.fitvenue.common.mybatis.MybatisPlusCommonConfig
+com.fitvenue.common.feign.FeignCommonConfig
+com.fitvenue.common.auth.AuthCommonConfig
