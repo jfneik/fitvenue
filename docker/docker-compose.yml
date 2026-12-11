@@ -1,0 +1,191 @@
+services:
+  mysql:
+    image: mysql:8.0.36
+    container_name: fitvenue-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-fitvenue123}
+      TZ: Asia/Shanghai
+    ports:
+      # 宿主机 3306 被本地原生 MySQL 服务占用，容器映射到 3307（三个业务服务 yml 已同步）
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci --default-time-zone=+08:00
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-fitvenue123}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - fitvenue-net
+
+  redis:
+    image: redis:7.2
+    container_name: fitvenue-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: [ "redis-server", "--requirepass", "${REDIS_PASSWORD:-fitvenue123}", "--appendonly", "yes" ]
+    volumes:
+      - redis-data:/data
+    networks:
+      - fitvenue-net
+
+  nacos:
+    image: nacos/nacos-server:v2.4.3
+    container_name: fitvenue-nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      TZ: Asia/Shanghai
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+    networks:
+      - fitvenue-net
+
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.3.1
+    container_name: fitvenue-namesrv
+    restart: unless-stopped
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx256m"
+      TZ: Asia/Shanghai
+    ports:
+      - "9876:9876"
+    networks:
+      - fitvenue-net
+
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.1
+    container_name: fitvenue-broker
+    restart: unless-stopped
+    depends_on:
+      - rocketmq-namesrv
+    command: sh mqbroker -c /home/rocketmq/conf/broker.conf
+    environment:
+      JAVA_OPT_EXT: "-Xms512m -Xmx512m"
+      TZ: Asia/Shanghai
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+    volumes:
+      - ./rocketmq/broker.conf:/home/rocketmq/conf/broker.conf:ro
+    networks:
+      - fitvenue-net
+
+  seata:
+    image: seataio/seata-server:2.0.0
+    container_name: fitvenue-seata
+    restart: unless-stopped
+    environment:
+      SEATA_PORT: 8091
+      TZ: Asia/Shanghai
+    ports:
+      - "8091:8091"
+    networks:
+      - fitvenue-net
+
+  elasticsearch:
+    image: elasticsearch:8.11.4
+    container_name: fitvenue-es
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      TZ: Asia/Shanghai
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    networks:
+      - fitvenue-net
+
+  sentinel-dashboard:
+    image: bladex/sentinel-dashboard:1.8.0
+    container_name: fitvenue-sentinel
+    restart: unless-stopped
+    ports:
+      - "8858:8858"
+    networks:
+      - fitvenue-net
+
+  xxl-job-admin:
+    image: xuxueli/xxl-job-admin:2.4.1
+    container_name: fitvenue-xxljob
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PARAMS: >-
+        --spring.datasource.url=jdbc:mysql://mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
+        --spring.datasource.username=root
+        --spring.datasource.password=${MYSQL_ROOT_PASSWORD:-fitvenue123}
+        --xxl.job.accessToken=${XXL_JOB_ACCESS_TOKEN:-fitvenue}
+      TZ: Asia/Shanghai
+    ports:
+      - "8085:8080"
+    networks:
+      - fitvenue-net
+
+  minio:
+    # MinIO 社区版归档后镜像源不可拉，用 GitHub Releases 官方二进制在本地构建，
+    # 下载地址与构建参数见 docker/minio-local/Dockerfile，排错见 docs/deploy.md
+    build:
+      context: ./minio-local
+    image: fitvenue/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: fitvenue-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      TZ: Asia/Shanghai
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - fitvenue-net
+
+  minio-init:
+    # 桶初始化已由宿主机脚本完成（见 docker/minio-init.sh：宿主机 mc 三条命令）；
+    # 此容器化初始化依赖镜像源拉取 mc，保留备用（--profile minio 时可用）
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    profiles: [ "minio" ]
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      i=0;
+      until mc alias set fitvenue http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin}; do
+        i=$$((i+1));
+        if [ $$i -ge 12 ]; then echo 'MinIO init failed after retries'; exit 1; fi;
+        echo \"waiting for minio... ($$i)\"; sleep 5;
+      done;
+      mc mb --ignore-existing fitvenue/fitvenue;
+      mc anonymous set download fitvenue/fitvenue;
+      echo 'MinIO bucket [fitvenue] initialized';
+      "
+    networks:
+      - fitvenue-net
+
+volumes:
+  mysql-data:
+  redis-data:
+  es-data:
+  minio-data:
+
+networks:
+  fitvenue-net:
+    driver: bridge

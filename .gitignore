@@ -1,0 +1,24 @@
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+logs/
+*.log
+.idea/
+*.iml
+.vscode/
+node_modules/
+dist/
+.DS_Store
+
+# 本地 MinIO 二进制，不入库
+minio
+
+# 本地环境变量（示例文件除外）
+.env
+.env.*
+!.env.example
+
+# 证书与私钥
+*.pem
+*.key

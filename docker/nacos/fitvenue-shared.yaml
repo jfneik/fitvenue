@@ -1,0 +1,9 @@
+# Nacos 共享配置（dataId: fitvenue-shared.yaml，group: DEFAULT_GROUP）
+# 各服务通过 spring.config.import: optional:nacos:fitvenue-shared.yaml 引入；
+# 本地 application.yml 中均有同名兜底默认值，Nacos 不可用时服务仍可启动。
+fitvenue:
+  auth:
+    # JWT 签名密钥（HS256 需 >= 32 字节）。仅本地演示，生产必须替换，并通过 Nacos 统一下发
+    secret: fitvenue-jwt-secret-please-change-in-production-2026
+    # 服务间内部接口令牌。仅本地演示，生产必须替换
+    inner-token: fitvenue-inner-secret
