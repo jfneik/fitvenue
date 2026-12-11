@@ -1,0 +1,95 @@
+server:
+  port: 8103
+
+spring:
+  application:
+    name: fitvenue-order
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      discovery:
+        server-addr: 127.0.0.1:8848
+    sentinel:
+      transport:
+        dashboard: 127.0.0.1:8858
+        port: 8739
+      eager: true
+    openfeign:
+      client:
+        config:
+          default:
+            # 超时预算：临界区（锁内）含 Feign 调用，须小于分布式锁租期(65s)与 Seata 全局超时(60s)
+            connect-timeout: 2000
+            read-timeout: 5000
+  config:
+    import: optional:nacos:fitvenue-shared.yaml
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3307/fitvenue_order?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${MYSQL_ROOT_PASSWORD:fitvenue123}
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password: ${REDIS_PASSWORD:fitvenue123}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: fitvenue-order-producer
+
+xxl:
+  job:
+    admin:
+      addresses: http://127.0.0.1:8085/xxl-job-admin
+    accessToken: ${XXL_JOB_ACCESS_TOKEN:fitvenue}
+    executor:
+      appname: fitvenue-order
+      port: 9996
+      logpath: ./logs/xxl-job/order
+      logretentiondays: 7
+
+seata:
+  tx-service-group: fitvenue_tx_group
+  data-source-proxy-mode: AT
+  service:
+    vgroup-mapping:
+      fitvenue_tx_group: default
+    # 直连 TC（Seata Server 跑在 Docker 映射到宿主机 8091；不通过 Nacos 发现，避免容器 IP 回报导致宿主机连不上）
+    grouplist:
+      default: 127.0.0.1:8091
+
+feign:
+  sentinel:
+    enabled: true
+
+knife4j:
+  enable: true
+
+fitvenue:
+  order:
+    # 支付超时（分钟）：延迟消息与订单 pay_timeout_at 均按此计算，演示时可调小
+    pay-timeout-minutes: 15
+  auth:
+    # /api/group/* 为单段通配，已同时覆盖 /api/group/ongoing（大厅）与 /api/group/{groupNo}（详情）
+    whitelist:
+      - /api/group/*
+      - /api/coupon/templates
+      - /v3/api-docs/**
+      - /doc.html
+      - /webjars/**
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
